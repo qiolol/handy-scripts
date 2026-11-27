@@ -38,7 +38,7 @@ function print_usage()
 {
     echo -e "\
 USAGE
-\t${0} <a|v> <n> <dir>
+\t${0} <a|i|v> <n> <dir>
 
 DESCRIPTION
 \tReturns a number of files of some format from the given directory via
@@ -111,13 +111,16 @@ function parse_arguments()
     fi
 
     local -r FORMAT_ARG="${1}"
-    if ! [[ "${FORMAT_ARG}" =~ ^(a|v)$ ]]
+    if ! [[ "${FORMAT_ARG}" =~ ^(a|i|v)$ ]]
     then
         return 1
     else
         if [[ "${FORMAT_ARG}" == "a" ]]
         then
             readonly FORMAT_AUDIO=1
+        elif [[ "${FORMAT_ARG}" == "i" ]]
+        then
+            readonly FORMAT_IMAGE=1
         else
             readonly FORMAT_VIDEO=1
         fi
@@ -146,16 +149,21 @@ function is_audio()
         *.aa | \
         *.aac | \
         *.aax | \
+        *.ac3 | \
         *.act | \
+        *.aif | \
+        *.aifc | \
         *.aiff | \
         *.alac | \
         *.amr | \
         *.ape | \
         *.au | \
         *.awb | \
+        *.caf | \
         *.cda | \
         *.dct | \
         *.dss | \
+        *.dts | \
         *.dvf | \
         *.flac | \
         *.gsm | \
@@ -164,7 +172,9 @@ function is_audio()
         *.m4a | \
         *.m4b | \
         *.m4p | \
+        *.mka | \
         *.mmf | \
+        *.mp2 | \
         *.mp3 | \
         *.mpc | \
         *.msv | \
@@ -178,12 +188,77 @@ function is_audio()
         *.raw | \
         *.rf64 | \
         *.sln | \
+        *.spx | \
         *.tta | \
         *.voc | \
         *.vox | \
+        *.w64 | \
         *.wav | \
         *.wma | \
         *.wv)
+            return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+# Returns whether the file given in `$1` looks like an image file
+function is_image()
+{
+    case "${1,,}" in
+        *.3fr | \
+        *.apng | \
+        *.arw | \
+        *.avif | \
+        *.bmp | \
+        *.cr2 | \
+        *.cr3 | \
+        *.crw | \
+        *.cur | \
+        *.dds | \
+        *.dib | \
+        *.dng | \
+        *.erf | \
+        *.exr | \
+        *.gif | \
+        *.hdr | \
+        *.heic | \
+        *.heif | \
+        *.ico | \
+        *.iiq | \
+        *.j2k | \
+        *.jfif | \
+        *.jp2 | \
+        *.jpe | \
+        *.jpeg | \
+        *.jpg | \
+        *.jxl | \
+        *.kdc | \
+        *.mrw | \
+        *.nef | \
+        *.nrw | \
+        *.orf | \
+        *.pbm | \
+        *.pcx | \
+        *.pef | \
+        *.pgm | \
+        *.png | \
+        *.pnm | \
+        *.ppm | \
+        *.psd | \
+        *.qoi | \
+        *.raf | \
+        *.rw2 | \
+        *.sr2 | \
+        *.srw | \
+        *.svg | \
+        *.svgz | \
+        *.tga | \
+        *.tif | \
+        *.tiff | \
+        *.webp | \
+        *.x3f | \
+        *.xbm | \
+        *.xpm)
             return 0 ;;
         *) return 1 ;;
     esac
@@ -202,7 +277,6 @@ function is_video()
         *.flv | \
         *.f4v | \
         *.f4p | \
-        *.gif | \
         *.gifv | \
         *.mkv | \
         *.mng | \
@@ -242,6 +316,9 @@ function right_format()
     if [[ -v FORMAT_AUDIO ]]
     then
         is_audio "${1}"
+    elif [[ -v FORMAT_IMAGE ]]
+    then
+        is_image "${1}"
     elif [[ -v FORMAT_VIDEO ]]
     then
         is_video "${1}"
